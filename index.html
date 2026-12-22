@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard - Demo</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chartjs-adapter-date-fns"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-zoom"></script>
+</head>
+<body>
+    <header class="header">
+        <div class="header-content">
+            <div class="header-left">
+                <div class="logos-container">
+                    <img src="logo_ugr.png" class="header-logo" alt="UGR">
+                    <img src="nanomag.png" class="header-logo" alt="NanoMag">
+                    <img src="logo-grupo-labic.png" class="header-logo" alt="LABIC">
+                </div>
+            </div>
+            
+            <div class="header-title">Dashboard</div>
+            
+            <nav class="nav">
+                <a href="#top" class="nav-link">Temperatura</a>
+                <a href="#seccion-piezo" class="nav-link">Piezoeléctrico</a>
+                <button type="button" onclick="descargarCSVTemperaturas()" class="btn-csv">
+                    <i class="fa-solid fa-file-csv"></i> CSV Temperaturas
+                </button>
+            </nav>
+        </div>
+    </header>
+
+    <div class="container" id="top">
+        <h1 class="main-title">Estado del Sistema (Demo)</h1>
+        <p class="last-update" id="currentTime">Cargando datos de muestra...</p>
+
+        <div class="current-data-grid">
+            <div class="data-box" id="box-env">
+                <h3>Ambiente (AHT20) <i class="fa-solid fa-cloud-sun"></i></h3>
+                <div class="env-table">
+                    <div class="env-row header-row"><span>ID</span><span>Temp.</span><span>Hum.</span></div>
+                    <div class="env-row"><span>E1</span><span><b id="d1-t">--</b> °C</span><span><b id="d1-h">--</b> %</span></div>
+                    <div class="env-row"><span>E2</span><span><b id="d2-t">--</b> °C</span><span><b id="d2-h">--</b> %</span></div>
+                    <div class="env-row"><span>E3</span><span><b id="d3-t">--</b> °C</span><span><b id="d3-h">--</b> %</span></div>
+                </div>
+            </div>
+
+            <div class="data-box" id="box-dev1">
+                <h3>Sondas E1 <i class="fa-solid fa-temperature-half"></i></h3>
+                <div class="data-value-small"><span>S1:</span> <span><b id="d1-s1">--</b> °C</span></div>
+                <div class="data-value-small"><span>S2:</span> <span><b id="d1-s2">--</b> °C</span></div>
+                <div class="data-value-small"><span>S3:</span> <span><b id="d1-s3">--</b> °C</span></div>
+                <div class="data-value-small"><span>S4:</span> <span><b id="d1-s4">--</b> °C</span></div>
+            </div>
+
+            <div class="data-box" id="box-dev2">
+                <h3>Sondas E2 <i class="fa-solid fa-temperature-half"></i></h3>
+                <div class="data-value-small"><span>S1:</span> <span><b id="d2-s1">--</b> °C</span></div>
+                <div class="data-value-small"><span>S2:</span> <span><b id="d2-s2">--</b> °C</span></div>
+                <div class="data-value-small"><span>S3:</span> <span><b id="d2-s3">--</b> °C</span></div>
+                <div class="data-value-small"><span>S4:</span> <span><b id="d2-s4">--</b> °C</span></div>
+            </div>
+
+            <div class="data-box" id="box-dev3">
+                <h3>Sondas E3 <i class="fa-solid fa-temperature-half"></i></h3>
+                <div class="data-value-small"><span>S1:</span> <span><b id="d3-s1">--</b> °C</span></div>
+                <div class="data-value-small"><span>S2:</span> <span><b id="d3-s2">--</b> °C</span></div>
+                <div class="data-value-small"><span>S3:</span> <span><b id="d3-s3">--</b> °C</span></div>
+                <div class="data-value-small"><span>S4:</span> <span><b id="d3-s4">--</b> °C</span></div>
+            </div>
+
+            <div class="data-box" id="box-signal">
+                <h3>Señal (RSSI) <i class="fa-solid fa-signal"></i></h3>
+                <div class="data-value-small"><span>E1:</span> <span><b id="d1-rssi">--</b> dBm</span></div>
+                <div class="data-value-small"><span>E2:</span> <span><b id="d2-rssi">--</b> dBm</span></div>
+                <div class="data-value-small"><span>E3:</span> <span><b id="d3-rssi">--</b> dBm</span></div>
+            </div>
+        </div>
+
+        <div class="chart-container">
+            <h2>Historial Estación 1</h2>
+            <div class="chart-toolbar">
+                <button type="button" onclick="chart1.resetZoom()" title="Restablecer"><i class="fa-solid fa-house"></i></button>
+                <button type="button" onclick="hacerZoom(chart1, 1.25)" title="Acercar"><i class="fa-solid fa-magnifying-glass-plus"></i></button>
+                <button type="button" onclick="hacerZoom(chart1, 0.8)" title="Alejar"><i class="fa-solid fa-magnifying-glass-minus"></i></button>
+                <button type="button" onclick="descargarImagen(chart1, 'E1')" title="Guardar imagen"><i class="fa-solid fa-camera"></i></button>
+            </div>
+            <div class="canvas-wrapper" onclick="abrirMaxivisor(chart1, 'Historial Estación 1')"><canvas id="chart1"></canvas></div>
+        </div>
+
+        <div class="chart-container">
+            <h2>Historial Estación 2</h2>
+            <div class="chart-toolbar">
+                <button type="button" onclick="chart2.resetZoom()" title="Restablecer"><i class="fa-solid fa-house"></i></button>
+                <button type="button" onclick="hacerZoom(chart2, 1.25)" title="Acercar"><i class="fa-solid fa-magnifying-glass-plus"></i></button>
+                <button type="button" onclick="hacerZoom(chart2, 0.8)" title="Alejar"><i class="fa-solid fa-magnifying-glass-minus"></i></button>
+                <button type="button" onclick="descargarImagen(chart2, 'E2')" title="Guardar imagen"><i class="fa-solid fa-camera"></i></button>
+            </div>
+            <div class="canvas-wrapper" onclick="abrirMaxivisor(chart2, 'Historial Estación 2')"><canvas id="chart2"></canvas></div>
+        </div>
+
+        <div class="chart-container">
+            <h2>Historial Estación 3</h2>
+            <div class="chart-toolbar">
+                <button type="button" onclick="chart3.resetZoom()" title="Restablecer"><i class="fa-solid fa-house"></i></button>
+                <button type="button" onclick="hacerZoom(chart3, 1.25)" title="Acercar"><i class="fa-solid fa-magnifying-glass-plus"></i></button>
+                <button type="button" onclick="hacerZoom(chart3, 0.8)" title="Alejar"><i class="fa-solid fa-magnifying-glass-minus"></i></button>
+                <button type="button" onclick="descargarImagen(chart3, 'E3')" title="Guardar imagen"><i class="fa-solid fa-camera"></i></button>
+            </div>
+            <div class="canvas-wrapper" onclick="abrirMaxivisor(chart3, 'Historial Estación 3')"><canvas id="chart3"></canvas></div>
+        </div>
+
+        <div id="seccion-piezo">
+            <h1 class="main-title">Análisis de medidas (Piezoeléctrico)</h1>
+            
+            <div class="chart-container">
+                <h3>Amplitud Total de las 3 Señales</h3>
+                <div class="chart-toolbar">
+                    <button type="button" onclick="chartVibTotal.resetZoom()" title="Restablecer"><i class="fa-solid fa-house"></i></button>
+                    <button type="button" onclick="hacerZoom(chartVibTotal, 1.25)" title="Acercar"><i class="fa-solid fa-magnifying-glass-plus"></i></button>
+                    <button type="button" onclick="hacerZoom(chartVibTotal, 0.8)" title="Alejar"><i class="fa-solid fa-magnifying-glass-minus"></i></button>
+                    <button type="button" onclick="descargarImagen(chartVibTotal, 'Amplitud_Total')" title="Guardar imagen"><i class="fa-solid fa-camera"></i></button>
+                    <button type="button" onclick="descargarCSVVibracion()" class="btn-csv" style="background:#e67e22!important">Descargar CSV</button>
+                </div>
+                <div class="canvas-wrapper" style="height:450px;" onclick="abrirMaxivisor(chartVibTotal, 'Amplitud Total (3 Sensores)')">
+                    <canvas id="chartVibTotal"></canvas>
+                </div>
+            </div>
+
+            <div class="chart-container">
+                <h3>Desglose de Polaridad (Positiva / Negativa)</h3>
+                <div class="chart-toolbar">
+                    <button type="button" onclick="chartVibPolar.resetZoom()" title="Restablecer"><i class="fa-solid fa-house"></i></button>
+                    <button type="button" onclick="hacerZoom(chartVibPolar, 1.25)" title="Acercar"><i class="fa-solid fa-magnifying-glass-plus"></i></button>
+                    <button type="button" onclick="hacerZoom(chartVibPolar, 0.8)" title="Alejar"><i class="fa-solid fa-magnifying-glass-minus"></i></button>
+                    <button type="button" onclick="descargarImagen(chartVibPolar, 'Polaridad')" title="Guardar imagen"><i class="fa-solid fa-camera"></i></button>
+                </div>
+                <div class="canvas-wrapper" style="height:450px;" onclick="abrirMaxivisor(chartVibPolar, 'Desglose Positivo/Negativo')">
+                    <canvas id="chartVibPolar"></canvas>
+                </div>
+            </div>
+
+            <div class="data-box" style="border-top: 5px solid var(--color-accent); margin-top:20px;">
+                <h3>Historial de Capturas Triaxiales (Muestras Demo)</h3>
+                <div style="display:flex; gap:10px; align-items:center;">
+                    <select id="select-vibraciones" onchange="cargarVibracionHistorica()" style="flex-grow:1; padding:10px; border-radius:5px; border:1px solid #ccc;"></select>
+                    <button type="button" onclick="cargarVibracionHistorica()" class="btn-csv" style="background:#34495e!important">Ver Captura Seleccionada</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="modal-visor" class="modal">
+        <span class="close-modal" onclick="cerrarVisor()">&times;</span>
+        <div class="modal-content">
+            <div class="chart-toolbar">
+                <button type="button" onclick="chartModal.resetZoom()" title="Restablecer"><i class="fa-solid fa-house"></i></button>
+                <button type="button" onclick="hacerZoom(chartModal, 1.25)" title="Acercar"><i class="fa-solid fa-magnifying-glass-plus"></i></button>
+                <button type="button" onclick="hacerZoom(chartModal, 0.8)" title="Alejar"><i class="fa-solid fa-magnifying-glass-minus"></i></button>
+                <button type="button" onclick="moveChart(chartModal, -0.1)" title="Mover izquierda"><i class="fa-solid fa-arrow-left"></i></button>
+                <button type="button" onclick="moveChart(chartModal, 0.1)" title="Mover derecha"><i class="fa-solid fa-arrow-right"></i></button>
+                <span id="titulo-visor" style="margin-left:20px; font-weight:bold;"></span>
+            </div>
+            <div class="canvas-wrapper-modal"><canvas id="chartModal"></canvas></div>
+        </div>
+    </div>
+
+    <script src="dashboard.js"></script>
+</body>
+</html>
